@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Newsletter Funnel System — Veer & Sant</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & BASE ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0a0a0f;
+  --card: #12121a;
+  --card-hover: #1a1a25;
+  --border: #1e1e2e;
+  --accent: #c9a84c;
+  --accent-dim: #a0832e;
+  --warm: #22c55e;
+  --hot: #f59e0b;
+  --cold: #3b82f6;
+  --text: #e8e4dd;
+  --text-dim: #8a8693;
+  --white: #ffffff;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  padding: 24px 16px 60px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── HEADER ─── */
+.header { text-align: center; margin-bottom: 28px; }
+.header__brand {
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.header__title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.2;
+}
+.header__sub {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: 6px;
+}
+
+/* ─── TABS ─── */
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-dim);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+.tab-btn.active {
+  background: rgba(201, 168, 76, 0.09);
+  border-color: rgba(201, 168, 76, 0.35);
+  color: var(--accent);
+}
+
+/* ─── TAB PANELS ─── */
+.tab-panel { display: none; max-width: 800px; margin: 0 auto; animation: fadeIn 0.3s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.panel-hint {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+}
+
+/* ─── STEP CARDS ─── */
+.step-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.step-card:hover { background: var(--card-hover); }
+.step-card.active { background: var(--card-hover); }
+.step-card__head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.step-card__icon { font-size: 20px; flex-shrink: 0; }
+.step-card__title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+}
+.step-card__desc {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+.step-card__details {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: none;
+}
+.step-card.active .step-card__details { display: block; }
+.detail-item {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 5px;
+  align-items: flex-start;
+}
+.detail-dot {
+  font-size: 11px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.detail-text {
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+/* ─── ARROWS ─── */
+.arrow-down {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0;
+}
+.arrow-down__line {
+  width: 2px;
+  height: 28px;
+  background: linear-gradient(to bottom, rgba(201,168,76,0.25), var(--accent));
+}
+.arrow-down__head {
+  width: 0; height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid var(--accent);
+}
+
+/* Split arrows */
+.split-arrows {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+  gap: 0;
+}
+.split-arrows__stem {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 12px;
+  background: rgba(201,168,76,0.4);
+}
+.split-arrows__bar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(80%, 320px);
+  height: 2px;
+  background: rgba(201,168,76,0.25);
+}
+.split-arrows__branches {
+  display: flex;
+  justify-content: center;
+  gap: 80px;
+  margin-top: 14px;
+}
+.split-branch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.split-branch__line { width: 2px; height: 20px; }
+.split-branch__head {
+  width: 0; height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+}
+
+/* ─── TIER GRID ─── */
+.tier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* ─── LEGEND ─── */
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.legend-label { font-size: 11px; color: var(--text-dim); }
+
+/* ─── PIPELINES ─── */
+.pipeline-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.pipeline-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.pipeline-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.pipeline-card__icon { font-size: 18px; }
+.pipeline-card__name {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+}
+.stage-item { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.stage-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.stage-label { font-size: 12.5px; color: var(--text); }
+
+.flow-summary {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 16px;
+}
+.flow-summary__title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.flow-summary__body {
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.8;
+}
+
+/* ─── EMAIL TEMPLATES ─── */
+.email-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.email-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+}
+.email-card__head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.email-card__dot { width: 8px; height: 8px; border-radius: 50%; }
+.email-card__name {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.email-card__desc { font-size: 11.5px; color: var(--text-dim); margin-bottom: 10px; }
+.email-card__subject-box {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 12px;
+}
+.email-card__subject-label { font-size: 11px; color: var(--text-dim); margin-bottom: 4px; }
+.email-card__subject { font-size: 12.5px; color: var(--text); font-weight: 500; }
+
+/* Email Preview Box */
+.email-preview {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.email-preview__header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.email-preview__title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.email-preview__hint { font-size: 11px; color: var(--text-dim); }
+
+/* Email Mock */
+.email-mock {
+  background: #ffffff;
+  padding: 24px;
+  margin: 16px;
+  border-radius: 8px;
+}
+.email-mock__logo-area {
+  text-align: center;
+  padding: 16px 0 20px;
+  border-bottom: 2px solid #c9a84c;
+}
+.email-mock__brand {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a2e;
+  font-family: var(--font-display);
+  letter-spacing: 1px;
+}
+.email-mock__brand-sub {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #888;
+  margin-top: 4px;
+  text-transform: uppercase;
+}
+.email-mock__category {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #c9a84c;
+  text-transform: uppercase;
+  margin: 20px 0 8px;
+}
+.email-mock__title {
+  font-size: 20px;
+  color: #1a1a2e;
+  font-family: var(--font-display);
+  line-height: 1.3;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.email-mock__img-placeholder {
+  background: #f0ebe3;
+  border-radius: 8px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  color: #c9a84c;
+  font-size: 13px;
+}
+.email-mock__excerpt {
+  font-size: 13.5px;
+  color: #444;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+.email-mock__cta {
+  display: inline-block;
+  background: #c9a84c;
+  color: #fff;
+  padding: 12px 32px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+}
+.email-mock__ps-box {
+  margin-top: 24px;
+  padding: 14px 16px;
+  background: #faf8f4;
+  border-radius: 6px;
+  border-left: 3px solid #c9a84c;
+  font-size: 12.5px;
+  color: #555;
+  line-height: 1.6;
+}
+.email-mock__footer {
+  border-top: 1px solid #eee;
+  padding-top: 16px;
+  text-align: center;
+  font-size: 11px;
+  color: #999;
+  line-height: 1.6;
+  margin-top: 20px;
+}
+
+/* ─── SETUP GUIDE ─── */
+.setup-steps { display: flex; flex-direction: column; gap: 12px; }
+.setup-block {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.setup-block__header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.setup-block__title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.copy-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 12px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--text-dim);
+  transition: all 0.2s ease;
+}
+.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+.copy-btn.copied { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.35); color: var(--warm); }
+.setup-block__code {
+  padding: 16px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Checklist */
+.checklist {
+  background: rgba(201,168,76,0.04);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 16px;
+}
+.checklist__title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.checklist-item {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 5px;
+  align-items: flex-start;
+}
+.checklist-item__box { color: var(--accent); font-size: 11px; margin-top: 2px; }
+.checklist-item__text { font-size: 12.5px; color: var(--text); line-height: 1.5; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  body { padding: 16px 12px 48px; }
+  .header__title { font-size: 21px; }
+  .tabs { gap: 4px; }
+  .tab-btn { padding: 7px 12px; font-size: 11.5px; }
+
+  .tier-grid { grid-template-columns: 1fr; }
+  .pipeline-grid { grid-template-columns: 1fr; }
+  .email-grid { grid-template-columns: 1fr; }
+
+  .split-arrows__branches { gap: 30px; }
+  .split-arrows__bar { width: min(70%, 200px); }
+
+  .email-mock { padding: 16px; margin: 12px; }
+  .email-mock__title { font-size: 17px; }
+  .email-mock__img-placeholder { height: 100px; }
+
+  .setup-block__header { flex-wrap: wrap; gap: 8px; }
+}
+
+@media (max-width: 480px) {
+  .header__title { font-size: 18px; }
+  .header__sub { font-size: 11.5px; }
+  .tabs { gap: 3px; }
+  .tab-btn { padding: 6px 10px; font-size: 11px; }
+  .step-card { padding: 14px 16px; }
+  .step-card__title { font-size: 13.5px; }
+  .legend { gap: 12px; }
+  .email-mock { padding: 12px; margin: 8px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<div class="header">
+  <div class="header__brand">Veer & Sant Real Estate</div>
+  <h1 class="header__title">Newsletter Funnel System</h1>
+  <p class="header__sub">Blog → Newsletter → Warm → Hot → Sales — fully automated in GHL</p>
+</div>
+
+<!-- ═══ TABS ═══ -->
+<div class="tabs">
+  <button class="tab-btn active" data-tab="workflow">⚡ Workflow</button>
+  <button class="tab-btn" data-tab="pipelines">📊 Pipelines</button>
+  <button class="tab-btn" data-tab="emails">📧 Email Templates</button>
+  <button class="tab-btn" data-tab="setup">🔧 GHL Setup Guide</button>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- TAB: WORKFLOW                           -->
+<!-- ═══════════════════════════════════════ -->
+<div class="tab-panel active" id="panel-workflow">
+  <p class="panel-hint">Click any step to see details & GHL actions</p>
+
+  <!-- Step 1: Blog Published -->
+  <div class="step-card" data-step="publish" style="border-color: var(--border);">
+    <div class="step-card__head">
+      <span class="step-card__icon">📝</span>
+      <span class="step-card__title" style="color: var(--accent);">Blog Published</span>
+    </div>
+    <p class="step-card__desc">New post goes live on your website</p>
+    <div class="step-card__details">
+      <div class="detail-item"><span class="detail-dot" style="color: var(--accent);">●</span><span class="detail-text">Write & publish blog post on WordPress</span></div>
+      <div class="detail-item"><span class="detail-dot" style="color: var(--accent);">●</span><span class="detail-text">Copy the blog URL, title, featured image</span></div>
+      <div class="detail-item"><span class="detail-dot" style="color: var(--accent);">●</span><span class="detail-text">Prepare a 2-3 sentence teaser excerpt</span></div>
+    </div>
+  </div>
+
+  <!-- Arrow -->
+  <div class="arrow-down">
+    <div class="arrow-down__line"></div>
+    <div class="arrow-down__head"></div>
+  </div>
+
+  <!-- Step 2: Newsletter Sent -->
+  <div class="step-card" data-step="send">
+    <div class="step-card__head">
+      <span class="step-card__icon">📧</span>
+      <span class="step-card__title" style="color: var(--accent);">Newsletter Sent</span>
+    </div>
+    <p class="step-card__desc">Email goes to your GHL contact list</p>
+    <div class="step-card__details">
+      <div class="detail-item"><span class="detail-dot" style="color: var(--accent);">●</span><span class="detail-text">Use Newsletter Template in GHL → Email Marketing</span></div>
+      <div class="detail-item"><span class="detail-dot" style="color: var(--accent);">●</span><span class="detail-text">Select your "Newsletter" contact list</span></div>
+      <div class="detail-item"><span class="detail-dot" style="color: var(--accent);">●</span><span class="detail-text">Segment by investor type: UK / Indian / Iranian</span></div>
+      <div class="detail-item"><span class="detail-dot" style="color: var(--accent);">●</span><span class="detail-text">Send with teaser + Read More button</span></div>
+    </div>
+  </div>
+
+  <!-- Split Arrows -->
+  <div class="split-arrows">
+    <div class="split-arrows__stem"></div>
+    <div class="split-arrows__bar"></div>
+    <div class="split-arrows__branches">
+      <div class="split-branch">
+        <div class="split-branch__line" style="background: linear-gradient(to bottom, rgba(201,168,76,0.25), var(--warm));"></div>
+        <div class="split-branch__head" style="border-top: 7px solid var(--warm);"></div>
+      </div>
+      <div class="split-branch">
+        <div class="split-branch__line" style="background: linear-gradient(to bottom, rgba(201,168,76,0.25), var(--hot));"></div>
+        <div class="split-branch__head" style="border-top: 7px solid var(--hot);"></div>
+      </div>
+      <div class="split-branch">
+        <div class="split-branch__line" style="background: linear-gradient(to bottom, rgba(201,168,76,0.25), var(--cold));"></div>
+        <div class="split-branch__head" style="border-top: 7px solid var(--cold);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-Tier Cards -->
+  <div class="tier-grid">
+    <!-- WARM -->
+    <div class="step-card" data-step="warm">
+      <div class="step-card__head">
+        <span class="step-card__icon">🟢</span>
+        <span class="step-card__title" style="color: var(--warm);">WARM — Clicked Newsletter</span>
+      </div>
+      <p class="step-card__desc">Contact clicked a link in your email</p>
+      <div class="step-card__details">
+        <div class="detail-item"><span class="detail-dot" style="color: var(--warm);">●</span><span class="detail-text">Trigger: Contact clicks any link in newsletter</span></div>
+        <div class="detail-item"><span class="detail-dot" style="color: var(--warm);">●</span><span class="detail-text">Action: Add tag "newsletter-engaged"</span></div>
+        <div class="detail-item"><span class="detail-dot" style="color: var(--warm);">●</span><span class="detail-text">Move to Nurture Pipeline → Stage: Engaged Lead</span></div>
+        <div class="detail-item"><span class="detail-dot" style="color: var(--warm);">●</span><span class="detail-text">Wait 2 days...</span></div>
+        <div class="detail-item"><span class="detail-dot" style="color: var(--warm);">●</span><span class="detail-text">Send PDF (market report / investment guide)</span></div>
+      </div>
+    </div>
+
+    <!-- HOT -->
+    <div class="step-card" data-step="hot">
+      <div class="step-card__head">
+        <span class="step-card__icon">🟡</span>
+        <span class="step-card__title" style="color: var(--hot);">HOT — Clicked PDF</span>
+      </div>
+      <p class="step-card__desc">Contact downloaded/clicked the PDF</p>
+      <div class="step-card__details">
+        <div class="detail-item"><span class="detail-dot" style="color: var(--hot);">●</span><span class="detail-text">Trigger: Contact clicks PDF download link</span></div>
+        <div class="detail-item"><span class="detail-dot" style="color: var(--hot);">●</span><span class="detail-text">Action: Add tag "hot-deal"</span></div>
+        <div class="detail-item"><span class="detail-dot" style="color: var(--hot);">●</span><span class="detail-text">Move to Sales Pipeline → Stage: Hot Lead</span></div>
+        <div class="detail-item"><span class="detail-dot" style="color: var(--hot);">●</span><span class="detail-text">Internal notification → Sales team</span></div>
+        <div class="detail-item"><span class="detail-dot" style="color: var(--hot);">●</span><span class="detail-text">Auto-assign to sales rep (optional)</span></div>
+      </div>
+    </div>
+
+    <!-- COLD -->
+    <div class="step-card" data-step="cold">
+      <div class="step-card__head">
+        <span class="step-card__icon">🔴</span>
+        <span class="step-card__title" style="color: var(--cold);">COLD — No Engagement</span>
+      </div>
+      <p class="step-card__desc">No clicks after 3 newsletters</p>
+      <div class="step-card__details">
+        <div class="detail-item"><span class="detail-dot" style="color: var(--cold);">●</span><span class="detail-text">Trigger: No clicks on last 3 emails</span></div>
+        <div class="detail-item"><span class="detail-dot" style="color: var(--cold);">●</span><span class="detail-text">Action: Add tag "cold-lead"</span></div>
+        <div class="detail-item"><span class="detail-dot" style="color: var(--cold);">●</span><span class="detail-text">Move to Re-engagement Pipeline</span></div>
+        <div class="detail-item"><span class="detail-dot" style="color: var(--cold);">●</span><span class="detail-text">Send hook email: "Still interested in Dubai?"</span></div>
+        <div class="detail-item"><span class="detail-dot" style="color: var(--cold);">●</span><span class="detail-text">If no response → remove from list</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background: var(--warm);"></div><span class="legend-label">Clicked Email</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background: var(--hot);"></div><span class="legend-label">Clicked PDF</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background: var(--cold);"></div><span class="legend-label">No Engagement</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- TAB: PIPELINES                          -->
+<!-- ═══════════════════════════════════════ -->
+<div class="tab-panel" id="panel-pipelines">
+  <p class="panel-hint">Create these 3 pipelines in GHL → Opportunities → Pipelines</p>
+
+  <div class="pipeline-grid">
+    <!-- Nurture -->
+    <div class="pipeline-card">
+      <div class="pipeline-card__head">
+        <span class="pipeline-card__icon">🌱</span>
+        <span class="pipeline-card__name" style="color: var(--warm);">Nurture</span>
+      </div>
+      <div class="stage-item"><div class="stage-num" style="border: 1.5px solid rgba(34,197,94,0.35); background: rgba(34,197,94,0.08); color: var(--warm);">1</div><span class="stage-label">New Subscriber</span></div>
+      <div class="stage-item"><div class="stage-num" style="border: 1.5px solid rgba(34,197,94,0.35); color: var(--warm);">2</div><span class="stage-label">Engaged</span></div>
+      <div class="stage-item"><div class="stage-num" style="border: 1.5px solid rgba(34,197,94,0.35); color: var(--warm);">3</div><span class="stage-label">PDF Sent</span></div>
+      <div class="stage-item"><div class="stage-num" style="border: 1.5px solid rgba(34,197,94,0.35); color: var(--warm);">4</div><span class="stage-label">Waiting for Response</span></div>
+    </div>
+
+    <!-- Sales Ready -->
+    <div class="pipeline-card">
+      <div class="pipeline-card__head">
+        <span class="pipeline-card__icon">🔥</span>
+        <span class="pipeline-card__name" style="color: var(--hot);">Sales Ready</span>
+      </div>
+      <div class="stage-item"><div class="stage-num" style="border: 1.5px solid rgba(245,158,11,0.35); background: rgba(245,158,11,0.08); color: var(--hot);">1</div><span class="stage-label">Hot Lead</span></div>
+      <div class="stage-item"><div class="stage-num" style="border: 1.5px solid rgba(245,158,11,0.35); color: var(--hot);">2</div><span class="stage-label">Contacted</span></div>
+      <div class="stage-item"><div class="stage-num" style="border: 1.5px solid rgba(245,158,11,0.35); color: var(--hot);">3</div><span class="stage-label">Meeting Booked</span></div>
+      <div class="stage-item"><div class="stage-num" style="border: 1.5px solid rgba(245,158,11,0.35); color: var(--hot);">4</div><span class="stage-label">Proposal Sent</span></div>
+      <div class="stage-item"><div class="stage-num" style="border: 1.5px solid rgba(245,158,11,0.35); color: var(--hot);">5</div><span class="stage-label">Won / Lost</span></div>
+    </div>
+
+    <!-- Re-engagement -->
+    <div class="pipeline-card">
+      <div class="pipeline-card__head">
+        <span class="pipeline-card__icon">❄️</span>
+        <span class="pipeline-card__name" style="color: var(--cold);">Re-engagement</span>
+      </div>
+      <div class="stage-item"><div class="stage-num" style="border: 1.5px solid rgba(59,130,246,0.35); background: rgba(59,130,246,0.08); color: var(--cold);">1</div><span class="stage-label">Gone Cold</span></div>
+      <div class="stage-item"><div class="stage-num" style="border: 1.5px solid rgba(59,130,246,0.35); color: var(--cold);">2</div><span class="stage-label">Re-engagement Sent</span></div>
+      <div class="stage-item"><div class="stage-num" style="border: 1.5px solid rgba(59,130,246,0.35); color: var(--cold);">3</div><span class="stage-label">Responded</span></div>
+      <div class="stage-item"><div class="stage-num" style="border: 1.5px solid rgba(59,130,246,0.35); color: var(--cold);">4</div><span class="stage-label">Unsubscribed</span></div>
+    </div>
+  </div>
+
+  <div class="flow-summary">
+    <div class="flow-summary__title">How Contacts Flow</div>
+    <div class="flow-summary__body">
+      <span style="color: var(--warm);">●</span> New subscriber enters <strong>Nurture</strong> when they click a newsletter link<br>
+      <span style="color: var(--hot);">●</span> If they click the PDF → promoted to <strong>Sales Ready</strong> (your team gets notified)<br>
+      <span style="color: var(--cold);">●</span> If no clicks on 3+ emails → moved to <strong>Re-engagement</strong><br>
+      <span style="color: var(--accent);">●</span> Re-engaged contacts go back to <strong>Nurture</strong> — cold contacts get removed
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- TAB: EMAIL TEMPLATES                    -->
+<!-- ═══════════════════════════════════════ -->
+<div class="tab-panel" id="panel-emails">
+  <p class="panel-hint">3 email templates to create in GHL → Email Marketing → Templates</p>
+
+  <div class="email-grid">
+    <div class="email-card">
+      <div class="email-card__head">
+        <div class="email-card__dot" style="background: var(--accent);"></div>
+        <span class="email-card__name">Newsletter Template</span>
+      </div>
+      <p class="email-card__desc">Main newsletter — sent when you publish a new blog post</p>
+      <div class="email-card__subject-box">
+        <div class="email-card__subject-label">Subject:</div>
+        <div class="email-card__subject">🏗️ Dubai Property Insight: {{blog_title}}</div>
+      </div>
+    </div>
+    <div class="email-card">
+      <div class="email-card__head">
+        <div class="email-card__dot" style="background: var(--warm);"></div>
+        <span class="email-card__name">PDF Follow-up</span>
+      </div>
+      <p class="email-card__desc">Sent 2 days after newsletter click (WARM leads)</p>
+      <div class="email-card__subject-box">
+        <div class="email-card__subject-label">Subject:</div>
+        <div class="email-card__subject">📊 Your Exclusive Dubai Market Report is Ready</div>
+      </div>
+    </div>
+    <div class="email-card">
+      <div class="email-card__head">
+        <div class="email-card__dot" style="background: var(--cold);"></div>
+        <span class="email-card__name">Re-engagement Email</span>
+      </div>
+      <p class="email-card__desc">Sent to contacts with no engagement on 3+ emails</p>
+      <div class="email-card__subject-box">
+        <div class="email-card__subject-label">Subject:</div>
+        <div class="email-card__subject">Still Interested in Dubai Investment?</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Newsletter Preview Mock -->
+  <div class="email-preview">
+    <div class="email-preview__header">
+      <span class="email-preview__title">📧 Newsletter Template Preview</span>
+      <span class="email-preview__hint">Paste HTML in GHL Email Builder → Code Block</span>
+    </div>
+    <div class="email-mock">
+      <div class="email-mock__logo-area">
+        <div class="email-mock__brand">VEER & SANT</div>
+        <div class="email-mock__brand-sub">Dubai Real Estate</div>
+      </div>
+      <div style="padding-top: 20px;">
+        <div class="email-mock__category">This Week's Insight</div>
+        <h2 class="email-mock__title">{{blog_title}}</h2>
+        <div class="email-mock__img-placeholder">{{featured_image}}</div>
+        <p class="email-mock__excerpt">{{blog_excerpt}} — Here's a 2-3 sentence teaser of your blog post that hooks the reader and makes them want to click through to read the full article...</p>
+        <div style="text-align: center;">
+          <a href="#" class="email-mock__cta">Read Full Article →</a>
+        </div>
+        <div class="email-mock__ps-box">
+          <strong>P.S.</strong> Want our exclusive Dubai Market Report with off-plan deals most investors never see? <span style="color: #c9a84c; font-weight: 600;">Reply "YES"</span> and we'll send it to you.
+        </div>
+      </div>
+      <div class="email-mock__footer">
+        Veer & Sant Real Estate · Dubai, UAE<br>
+        <span style="color: #c9a84c;">Unsubscribe</span> · <span style="color: #c9a84c;">View in Browser</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- TAB: GHL SETUP GUIDE                    -->
+<!-- ═══════════════════════════════════════ -->
+<div class="tab-panel" id="panel-setup">
+  <p class="panel-hint">Follow these steps in order inside GoHighLevel</p>
+
+  <div class="setup-steps">
+
+    <div class="setup-block">
+      <div class="setup-block__header">
+        <span class="setup-block__title">1. Create Contact Tags</span>
+        <button class="copy-btn" data-copy="tags">Copy</button>
+      </div>
+      <pre class="setup-block__code" id="code-tags">Go to: Settings → Tags → Create:
+
+✅ newsletter-subscriber
+✅ newsletter-engaged
+✅ hot-deal
+✅ cold-lead</pre>
+    </div>
+
+    <div class="setup-block">
+      <div class="setup-block__header">
+        <span class="setup-block__title">2. Create 3 Pipelines</span>
+        <button class="copy-btn" data-copy="pipelines">Copy</button>
+      </div>
+      <pre class="setup-block__code" id="code-pipelines">Go to: Opportunities → Pipelines → Create:
+
+Pipeline 1: "Nurture"
+  → New Subscriber → Engaged → PDF Sent → Waiting
+
+Pipeline 2: "Sales Ready"
+  → Hot Lead → Contacted → Meeting → Proposal → Won/Lost
+
+Pipeline 3: "Re-engagement"
+  → Gone Cold → Re-engagement Sent → Responded → Unsubscribed</pre>
+    </div>
+
+    <div class="setup-block">
+      <div class="setup-block__header">
+        <span class="setup-block__title">3. Build Workflow — WARM</span>
+        <button class="copy-btn" data-copy="warm">Copy</button>
+      </div>
+      <pre class="setup-block__code" id="code-warm">Go to: Automation → Workflows → Create:
+
+Trigger: "Email Link Clicked"
+  Filter: Email contains "newsletter"
+
+Action 1: Add Tag → "newsletter-engaged"
+Action 2: Move to Pipeline → "Nurture" → Stage "Engaged"
+Action 3: Wait → 2 days
+Action 4: Send Email → "PDF Follow-up" template
+Action 5: Add Tag → "pdf-sent"</pre>
+    </div>
+
+    <div class="setup-block">
+      <div class="setup-block__header">
+        <span class="setup-block__title">4. Build Workflow — HOT</span>
+        <button class="copy-btn" data-copy="hot">Copy</button>
+      </div>
+      <pre class="setup-block__code" id="code-hot">Trigger: "Email Link Clicked"
+  Filter: Email contains "market-report" OR "pdf"
+
+Action 1: Add Tag → "hot-deal"
+Action 2: Move to Pipeline → "Sales Ready" → Stage "Hot Lead"
+Action 3: Internal Notification → Sales Team
+  Message: "🔥 Hot lead! {{contact.name}} downloaded the PDF"
+Action 4: Assign to User → [Your Sales Rep]</pre>
+    </div>
+
+    <div class="setup-block">
+      <div class="setup-block__header">
+        <span class="setup-block__title">5. Build Workflow — COLD</span>
+        <button class="copy-btn" data-copy="cold">Copy</button>
+      </div>
+      <pre class="setup-block__code" id="code-cold">Trigger: "Tag Added" → "cold-lead"
+  (Add this tag manually or via automation 
+   after 3 emails with no clicks)
+
+Action 1: Move to Pipeline → "Re-engagement"
+Action 2: Wait → 1 day
+Action 3: Send Email → "Re-engagement" template
+Action 4: Wait → 5 days
+Action 5: If Condition → "Email Link Clicked?"
+  YES → Remove Tag "cold-lead" → Add Tag "newsletter-engaged"
+  NO → Add Tag "unresponsive"</pre>
+    </div>
+
+  </div>
+
+  <!-- Final Checklist -->
+  <div class="checklist">
+    <div class="checklist__title">✅ Final Checklist</div>
+    <div class="checklist-item"><span class="checklist-item__box">□</span><span class="checklist-item__text">4 tags created (subscriber, engaged, hot-deal, cold-lead)</span></div>
+    <div class="checklist-item"><span class="checklist-item__box">□</span><span class="checklist-item__text">3 pipelines created with all stages</span></div>
+    <div class="checklist-item"><span class="checklist-item__box">□</span><span class="checklist-item__text">3 email templates built in Email Marketing</span></div>
+    <div class="checklist-item"><span class="checklist-item__box">□</span><span class="checklist-item__text">3 workflows built in Automation</span></div>
+    <div class="checklist-item"><span class="checklist-item__box">□</span><span class="checklist-item__text">Newsletter contact list created & segmented</span></div>
+    <div class="checklist-item"><span class="checklist-item__box">□</span><span class="checklist-item__text">Test the full flow with a test contact</span></div>
+  </div>
+</div>
+
+<!-- ═══ JAVASCRIPT ═══ -->
+<script>
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Step card toggle
+document.querySelectorAll('.step-card').forEach(card => {
+  card.addEventListener('click', () => {
+    const wasActive = card.classList.contains('active');
+    // Close all in same panel
+    card.closest('.tab-panel').querySelectorAll('.step-card').forEach(c => c.classList.remove('active'));
+    if (!wasActive) card.classList.add('active');
+  });
+});
+
+// Copy buttons
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const codeId = 'code-' + btn.dataset.copy;
+    const codeEl = document.getElementById(codeId);
+    if (codeEl) {
+      navigator.clipboard.writeText(codeEl.textContent).then(() => {
+        btn.textContent = '✓ Copied';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+  });
+});
+</script>
+
+</body>
+</html>
